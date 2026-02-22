@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Direct - Chamada Rápida</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #25D366;
+            --primary-dark: #128C7E;
+            --secondary-color: #34B7F1;
+            --background: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-primary: #1f2a3a;
+            --text-secondary: #546e7a;
+            --border-color: #e0e0e0;
+            --hover-color: #f5f5f5;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 2000px;
+            height: 2000px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            top: -1000px;
+            right: -500px;
+            transform: rotate(45deg);
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 32px;
+            padding: 40px 32px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .icon-container {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3);
+            transform: rotate(-5deg);
+            transition: transform 0.3s ease;
+        }
+
+        .icon-container:hover {
+            transform: rotate(0deg) scale(1.05);
+        }
+
+        .icon-container i {
+            font-size: 40px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .form-container {
+            margin-bottom: 32px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        label i {
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .phone-input {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--hover-color);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 4px 4px 4px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .phone-input:focus-within {
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.1);
+        }
+
+        .phone-input.valid {
+            border-color: var(--success-color);
+        }
+
+        .country-code {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: white;
+            padding: 8px 12px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .phone-input input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 14px 16px 14px 8px;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .phone-input input::placeholder {
+            color: #a0a0a0;
+            font-weight: 400;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 16px;
+            background: var(--hover-color);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.1);
+        }
+
+        .whatsapp-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3);
+        }
+
+        .whatsapp-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(37, 211, 102, 0.4);
+        }
+
+        .whatsapp-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .whatsapp-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .whatsapp-btn i {
+            font-size: 24px;
+        }
+
+        .info-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: #f0f9ff;
+            border-radius: 16px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .info-box i {
+            color: var(--secondary-color);
+            font-size: 20px;
+        }
+
+        .recent-contacts {
+            border-top: 2px solid var(--border-color);
+            padding-top: 24px;
+        }
+
+        .recent-contacts h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .recent-count {
+            background: var(--hover-color);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .recent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .recent-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .recent-list::-webkit-scrollbar-track {
+            background: var(--hover-color);
+            border-radius: 10px;
+        }
+
+        .recent-list::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+
+        .recent-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--hover-color);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .recent-item:hover {
+            background: white;
+            border-color: var(--primary-color);
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .recent-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .recent-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .recent-details h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .recent-details p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .recent-item i {
+            color: var(--primary-color);
+            font-size: 20px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .recent-item:hover i {
+            opacity: 1;
+        }
+
+        .empty-recent {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            background: var(--hover-color);
+            border-radius: 16px;
+        }
+
+        .empty-recent i {
+            font-size: 32px;
+            margin-bottom: 12px;
+            color: var(--primary-color);
+            opacity: 0.5;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.success {
+            background: var(--primary-color);
+        }
+
+        .notification.error {
+            background: var(--error-color);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 32px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .icon-container {
+                width: 64px;
+                height: 64px;
+            }
+
+            .icon-container i {
+                font-size: 32px;
+            }
+
+            .whatsapp-btn {
+                padding: 16px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="icon-container">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <h1>WhatsApp Direct</h1>
+                <p class="subtitle">Converse sem salvar contato</p>
+            </div>
+
+            <div class="form-container">
+                <div class="input-group">
+                    <label for="phone">
+                        <i class="fas fa-phone-alt"></i>
+                        Número de Telefone
+                    </label>
+                    <div class="phone-input" id="phoneInputContainer">
+                        <span class="country-code">+55</span>
+                        <input 
+                            type="tel" 
+                            id="phone" 
+                            placeholder="(11) 99999-9999"
+                            maxlength="15"
+                            autocomplete="off"
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="message">
+                        <i class="fas fa-comment"></i>
+                        Mensagem (opcional)
+                    </label>
+                    <textarea 
+                        id="message" 
+                        placeholder="Digite uma mensagem inicial..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <button id="whatsappBtn" class="whatsapp-btn">
+                    <i class="fab fa-whatsapp"></i>
+                    Iniciar Conversa
+                </button>
+
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Você será redirecionado para o WhatsApp sem precisar salvar o contato</span>
+                </div>
+            </div>
+
+            <div class="recent-contacts">
+                <h3>Contatos Recentes <span class="recent-count" id="recentCount">0</span></h3>
+                <div id="recentList" class="recent-list">
+                    <!-- Contatos serão inseridos aqui via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class WhatsAppManager {
+            constructor() {
+                this.phoneInput = document.getElementById('phone');
+                this.phoneContainer = document.getElementById('phoneInputContainer');
+                this.messageInput = document.getElementById('message');
+                this.whatsappBtn = document.getElementById('whatsappBtn');
+                this.recentList = document.getElementById('recentList');
+                this.recentCount = document.getElementById('recentCount');
+                
+                this.MAX_RECENT = 5;
+                this.recentContacts = this.loadRecentContacts();
+                
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.formatPhoneInput();
+                this.updateRecentList();
+                this.validatePhoneOnInput();
+            }
+
+            setupEventListeners() {
+                this.whatsappBtn.addEventListener('click', () => this.openWhatsApp());
+                
+                this.phoneInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        this.openWhatsApp();
+                    }
+                });
+            }
+
+            formatPhoneInput() {
+                this.phoneInput.addEventListener('input', (e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    
+                    if (value.length > 11) {
+                        value = value.slice(0, 11);
+                    }
+                    
+                    if (value.length > 0) {
+                        if (value.length <= 10) {
+                            value = value.replace(/^(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+                        } else {
+                            value = value.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+                        }
+                    }
+                    
+                    e.target.value = value;
+                    this.validatePhoneOnInput();
+                });
+            }
+
+            validatePhoneOnInput() {
+                const rawNumber = this.phoneInput.value.replace(/\D/g, '');
+                
+                if (rawNumber.length === 10 || rawNumber.length === 11) {
+                    this.phoneContainer.classList.add('valid');
+                    this.whatsappBtn.disabled = false;
+                } else {
+                    this.phoneContainer.classList.remove('valid');
+                    this.whatsappBtn.disabled = true;
+                }
+            }
+
+            validatePhone() {
+                const rawNumber = this.phoneInput.value.replace(/\D/g, '');
+                
+                if (rawNumber.length < 10 || rawNumber.length > 11) {
+                    this.showNotification('Digite um número válido com DDD', 'error');
+                    return false;
+                }
+                
+                return true;
+            }
+
+            openWhatsApp() {
+                if (!this.validatePhone()) return;
+
+                const phone = this.phoneInput.value.replace(/\D/g, '');
+                const message = this.messageInput.value.trim();
+                
+                const formattedPhone = `55${phone}`;
+                
+                let whatsappUrl = `https://wa.me/${formattedPhone}`;
+                
+                if (message) {
+                    whatsappUrl += `?text=${encodeURIComponent(message)}`;
+                }
+                
+                this.saveRecentContact(phone, message);
+                
+                window.open(whatsappUrl, '_blank');
+                
+                this.showNotification('Redirecionando para o WhatsApp...', 'success');
+            }
+
+            saveRecentContact(phone, message) {
+                const contact = {
+                    id: Date.now(),
+                    phone: this.formatPhoneNumber(phone),
+                    rawPhone: phone,
+                    message: message || 'Sem mensagem',
+                    timestamp: new Date().toLocaleString('pt-BR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    })
+                };
+
+                const existingIndex = this.recentContacts.findIndex(
+                    c => c.rawPhone === phone
+                );
+
+                if (existingIndex !== -1) {
+                    this.recentContacts.splice(existingIndex, 1);
+                }
+
+                this.recentContacts.unshift(contact);
+
+                if (this.recentContacts.length > this.MAX_RECENT) {
+                    this.recentContacts.pop();
+                }
+
+                this.saveRecentContacts();
+                this.updateRecentList();
+            }
+
+            formatPhoneNumber(phone) {
+                if (phone.length === 11) {
+                    return phone.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+                } else {
+                    return phone.replace(/^(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+                }
+            }
+
+            loadRecentContacts() {
+                const saved = localStorage.getItem('whatsappRecentContacts');
+                return saved ? JSON.parse(saved) : [];
+            }
+
+            saveRecentContacts() {
+                localStorage.setItem('whatsappRecentContacts', JSON.stringify(this.recentContacts));
+            }
+
+            updateRecentList() {
+                if (!this.recentList) return;
+
+                if (this.recentContacts.length === 0) {
+                    this.recentList.innerHTML = `
+                        <div class="empty-recent">
+                            <i class="fas fa-history"></i>
+                            <p>Nenhum contato recente</p>
+                        </div>
+                    `;
+                    if (this.recentCount) {
+                        this.recentCount.textContent = '0';
+                    }
+                    return;
+                }
+
+                this.recentList.innerHTML = this.recentContacts.map(contact => `
+                    <div class="recent-item" data-phone="${contact.rawPhone}" data-message="${contact.message === 'Sem mensagem' ? '' : contact.message}">
+                        <div class="recent-info">
+                            <div class="recent-avatar">
+                                <i class="fab fa-whatsapp"></i>
+                            </div>
+                            <div class="recent-details">
+                                <h4>${contact.phone}</h4>
+                                <p>${contact.timestamp} • ${contact.message}</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                `).join('');
+
+                if (this.recentCount) {
+                    this.recentCount.textContent = this.recentContacts.length;
+                }
+
+                document.querySelectorAll('.recent-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const phone = item.dataset.phone;
+                        const message = item.dataset.message;
+                        
+                        this.phoneInput.value = this.formatPhoneNumber(phone);
+                        this.messageInput.value = message;
+                        this.validatePhoneOnInput();
+                        
+                        this.phoneInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        
+                        this.phoneContainer.style.backgroundColor = '#e8f5e9';
+                        setTimeout(() => {
+                            this.phoneContainer.style.backgroundColor = '';
+                        }, 500);
+                    });
+                });
+            }
+
+            showNotification(message, type) {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.innerHTML = `
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                    <span>${message}</span>
+                `;
+
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => {
+                        if (document.body.contains(notification)) {
+                            document.body.removeChild(notification);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new WhatsAppManager();
+        });
+    </script>
+</body>
+</html>
