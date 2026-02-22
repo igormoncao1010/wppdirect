@@ -2,8 +2,8 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WhatsApp Direct - Chamada Rápida</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WhatsApp Direct - Mobile</title>
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="logo.png">
@@ -11,70 +11,90 @@
     <link rel="apple-touch-icon" href="logo.svg">
     
     <!-- Fonts e Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
-        :root {
-            --primary-color: #25D366;
-            --primary-dark: #128C7E;
-            --secondary-color: #34B7F1;
-            --background: #f0f2f5;
-            --card-bg: #ffffff;
-            --text-primary: #1f2a3a;
-            --text-secondary: #546e7a;
-            --border-color: #e0e0e0;
-            --hover-color: #f5f5f5;
-            --success-color: #4caf50;
-            --error-color: #f44336;
-            --shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
-        }
-
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary-color: #25D366;
+            --primary-dark: #128C7E;
+            --secondary-color: #075E54;
+            --background-start: #0A3F38;
+            --background-end: #128C7E;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #075E54;
+            --text-secondary: #3D4F5C;
+            --border-color: rgba(37, 211, 102, 0.2);
+            --hover-color: rgba(37, 211, 102, 0.1);
+            --success-color: #25D366;
+            --error-color: #f44336;
+            --whatsapp-dark: #075E54;
         }
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(145deg, var(--background-start) 0%, var(--background-end) 100%);
             min-height: 100vh;
+            min-height: -webkit-fill-available;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 0;
             position: relative;
             overflow-x: hidden;
+        }
+
+        html {
+            height: -webkit-fill-available;
         }
 
         body::before {
             content: '';
             position: absolute;
-            width: 2000px;
-            height: 2000px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
-            top: -1000px;
-            right: -500px;
-            transform: rotate(45deg);
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.05"><path d="M50 0 L100 50 L50 100 L0 50 Z" fill="white"/></svg>');
+            background-size: 60px 60px;
             pointer-events: none;
         }
 
         .container {
             width: 100%;
-            max-width: 480px;
+            height: 100vh;
+            height: -webkit-fill-available;
             position: relative;
             z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
         }
 
         .card {
             background: var(--card-bg);
             border-radius: 32px;
-            padding: 40px 32px;
-            box-shadow: var(--shadow);
+            padding: 28px 22px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 100%;
+            max-width: 400px;
             animation: slideUp 0.5s ease-out;
         }
 
@@ -91,22 +111,28 @@
 
         .header {
             text-align: center;
-            margin-bottom: 32px;
+            margin-bottom: 28px;
         }
 
         .logo-container {
-            width: 100px;
-            height: 100px;
-            margin: 0 auto 24px;
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 16px;
             position: relative;
+            cursor: pointer;
         }
 
         .logo-container img {
             width: 100%;
             height: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 10px 20px rgba(37, 211, 102, 0.3));
+            filter: drop-shadow(0 15px 25px rgba(37, 211, 102, 0.4));
             animation: floatLogo 3s ease-in-out infinite;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container:active img {
+            transform: scale(0.95);
         }
 
         @keyframes floatLogo {
@@ -114,206 +140,374 @@
                 transform: translateY(0) rotate(0deg);
             }
             50% {
-                transform: translateY(-5px) rotate(2deg);
+                transform: translateY(-8px) rotate(3deg);
             }
         }
 
+        .logo-container i {
+            font-size: 70px;
+            color: var(--primary-color);
+            filter: drop-shadow(0 15px 25px rgba(37, 211, 102, 0.4));
+            animation: floatLogo 3s ease-in-out infinite;
+        }
+
         h1 {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 8px;
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
             letter-spacing: -0.5px;
         }
 
         .subtitle {
             color: var(--text-secondary);
-            font-size: 16px;
-            font-weight: 400;
+            font-size: 14px;
+            font-weight: 500;
+            background: rgba(37, 211, 102, 0.1);
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 30px;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 24px;
+            background: rgba(37, 211, 102, 0.08);
+            padding: 12px;
+            border-radius: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
         }
 
         .form-container {
-            margin-bottom: 32px;
+            margin-bottom: 24px;
         }
 
         .input-group {
-            margin-bottom: 24px;
+            margin-bottom: 16px;
         }
 
         label {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--text-primary);
-            margin-bottom: 8px;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+            margin-left: 4px;
         }
 
         label i {
             color: var(--primary-color);
-            font-size: 16px;
+            font-size: 14px;
         }
 
         .phone-input {
             display: flex;
             align-items: center;
-            gap: 8px;
-            background: var(--hover-color);
-            border: 2px solid transparent;
-            border-radius: 16px;
+            gap: 6px;
+            background: white;
+            border: 2px solid rgba(37, 211, 102, 0.3);
+            border-radius: 18px;
             padding: 4px 4px 4px 16px;
             transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
         }
 
         .phone-input:focus-within {
             border-color: var(--primary-color);
-            background: white;
-            box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.1);
+            box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.2);
+            transform: scale(1.02);
         }
 
         .phone-input.valid {
-            border-color: var(--success-color);
+            border-color: var(--primary-color);
+            background: linear-gradient(to right, white, rgba(37, 211, 102, 0.05));
         }
 
         .country-code {
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--text-primary);
-            background: white;
-            padding: 8px 12px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            background: rgba(37, 211, 102, 0.1);
+            padding: 6px 12px;
             border-radius: 12px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
         }
 
         .phone-input input {
             flex: 1;
             border: none;
             background: transparent;
-            padding: 14px 16px 14px 8px;
+            padding: 14px 12px 14px 6px;
             font-size: 16px;
             font-weight: 500;
             color: var(--text-primary);
             outline: none;
+            -webkit-appearance: none;
         }
 
         .phone-input input::placeholder {
-            color: #a0a0a0;
+            color: #9AA6B2;
             font-weight: 400;
+            font-size: 14px;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            background: white;
+            border: 1.5px solid rgba(37, 211, 102, 0.3);
+            border-radius: 30px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex: 1;
+            justify-content: center;
+            min-width: 100px;
+        }
+
+        .quick-btn i {
+            color: var(--primary-color);
+            font-size: 14px;
+        }
+
+        .quick-btn:active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: scale(0.98);
+        }
+
+        .quick-btn:active i {
+            color: white;
         }
 
         textarea {
             width: 100%;
             padding: 16px;
-            background: var(--hover-color);
-            border: 2px solid transparent;
-            border-radius: 16px;
+            background: white;
+            border: 2px solid rgba(37, 211, 102, 0.3);
+            border-radius: 18px;
             font-size: 15px;
             font-family: 'Inter', sans-serif;
-            resize: vertical;
+            resize: none;
             transition: all 0.3s ease;
             outline: none;
+            -webkit-appearance: none;
+            color: var(--text-primary);
+            font-weight: 500;
         }
 
         textarea:focus {
             border-color: var(--primary-color);
-            background: white;
-            box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.1);
+            box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.2);
+            transform: scale(1.02);
+        }
+
+        .message-templates {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .template-chip {
+            background: rgba(37, 211, 102, 0.1);
+            border: none;
+            border-radius: 30px;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--primary-dark);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .template-chip:active {
+            background: var(--primary-color);
+            color: white;
+            transform: scale(0.95);
+        }
+
+        .template-chip i {
+            font-size: 10px;
         }
 
         .whatsapp-btn {
             width: 100%;
             padding: 18px;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
             border: none;
-            border-radius: 16px;
+            border-radius: 30px;
             color: white;
             font-size: 18px;
-            font-weight: 600;
+            font-weight: 700;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 12px;
             cursor: pointer;
             transition: all 0.3s ease;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3);
+            margin: 24px 0 16px;
+            box-shadow: 0 15px 25px rgba(37, 211, 102, 0.4);
+            -webkit-appearance: none;
+            position: relative;
+            overflow: hidden;
         }
 
-        .whatsapp-btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 30px rgba(37, 211, 102, 0.4);
+        .whatsapp-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .whatsapp-btn:active::before {
+            left: 100%;
         }
 
         .whatsapp-btn:active:not(:disabled) {
-            transform: translateY(0);
+            transform: scale(0.97);
+            box-shadow: 0 8px 15px rgba(37, 211, 102, 0.3);
         }
 
         .whatsapp-btn:disabled {
-            opacity: 0.6;
+            opacity: 0.5;
             cursor: not-allowed;
+            background: linear-gradient(135deg, #9AA6B2 0%, #6B7A8A 100%);
+            box-shadow: none;
         }
 
         .whatsapp-btn i {
             font-size: 24px;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.2));
         }
 
         .info-box {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 16px;
-            background: #f0f9ff;
-            border-radius: 16px;
+            padding: 14px;
+            background: rgba(37, 211, 102, 0.08);
+            border-radius: 20px;
             color: var(--text-secondary);
-            font-size: 14px;
-            line-height: 1.5;
+            font-size: 12px;
+            line-height: 1.4;
+            border: 1px dashed var(--primary-color);
         }
 
         .info-box i {
-            color: var(--secondary-color);
-            font-size: 20px;
+            color: var(--primary-color);
+            font-size: 18px;
         }
 
         .recent-contacts {
-            border-top: 2px solid var(--border-color);
-            padding-top: 24px;
+            border-top: 2px solid rgba(37, 211, 102, 0.2);
+            padding-top: 20px;
         }
 
-        .recent-contacts h3 {
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 16px;
+        .recent-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .recent-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .recent-header h3 i {
+            color: var(--primary-color);
+        }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: rgba(37, 211, 102, 0.1);
+        }
+
+        .clear-btn:active {
+            background: rgba(37, 211, 102, 0.2);
+            transform: scale(0.95);
         }
 
         .recent-count {
-            background: var(--hover-color);
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text-secondary);
+            background: var(--primary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 6px;
         }
 
         .recent-list {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
             max-height: 200px;
             overflow-y: auto;
             padding-right: 4px;
         }
 
         .recent-list::-webkit-scrollbar {
-            width: 6px;
+            width: 4px;
         }
 
         .recent-list::-webkit-scrollbar-track {
-            background: var(--hover-color);
+            background: rgba(37, 211, 102, 0.1);
             border-radius: 10px;
         }
 
@@ -327,147 +521,172 @@
             align-items: center;
             justify-content: space-between;
             padding: 12px 16px;
-            background: var(--hover-color);
-            border-radius: 16px;
+            background: white;
+            border-radius: 20px;
             cursor: pointer;
             transition: all 0.2s ease;
             border: 2px solid transparent;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
         }
 
-        .recent-item:hover {
-            background: white;
+        .recent-item:active {
             border-color: var(--primary-color);
-            transform: translateX(4px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transform: translateX(4px) scale(0.99);
+            background: rgba(37, 211, 102, 0.05);
         }
 
         .recent-info {
             display: flex;
             align-items: center;
             gap: 12px;
+            flex: 1;
         }
 
         .recent-avatar {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            border-radius: 12px;
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            border-radius: 15px;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            font-weight: 600;
-            font-size: 16px;
+            box-shadow: 0 6px 12px rgba(37, 211, 102, 0.2);
         }
 
         .recent-avatar img {
-            width: 24px;
-            height: 24px;
+            width: 26px;
+            height: 26px;
             filter: brightness(0) invert(1);
+        }
+
+        .recent-avatar i {
+            color: white;
+            font-size: 24px;
+        }
+
+        .recent-details {
+            flex: 1;
         }
 
         .recent-details h4 {
             font-size: 15px;
-            font-weight: 600;
-            color: var(--text-primary);
+            font-weight: 700;
+            color: var(--primary-dark);
             margin-bottom: 4px;
         }
 
         .recent-details p {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--text-secondary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .recent-item i {
+        .recent-details p i {
             color: var(--primary-color);
-            font-size: 20px;
-            opacity: 0;
-            transition: opacity 0.2s ease;
+            font-size: 10px;
         }
 
-        .recent-item:hover i {
+        .recent-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .recent-actions i {
+            color: var(--primary-color);
+            font-size: 16px;
+            opacity: 0.5;
+            padding: 6px;
+        }
+
+        .recent-actions i:active {
             opacity: 1;
+            transform: scale(1.2);
         }
 
         .empty-recent {
             text-align: center;
             padding: 24px;
             color: var(--text-secondary);
-            font-size: 14px;
-            background: var(--hover-color);
-            border-radius: 16px;
+            font-size: 13px;
+            background: white;
+            border-radius: 20px;
+            border: 2px dashed rgba(37, 211, 102, 0.3);
         }
 
         .empty-recent i {
             font-size: 32px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             color: var(--primary-color);
             opacity: 0.5;
         }
 
         .notification {
             position: fixed;
-            top: 20px;
+            bottom: 20px;
+            left: 20px;
             right: 20px;
             color: white;
-            padding: 16px 24px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 16px 20px;
+            border-radius: 30px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 12px;
             z-index: 1000;
-            font-weight: 500;
-            animation: slideIn 0.3s ease;
+            font-weight: 600;
+            font-size: 14px;
+            animation: slideUp 0.3s ease;
+            text-align: center;
+            backdrop-filter: blur(10px);
         }
 
         .notification.success {
-            background: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            border: 1px solid rgba(255,255,255,0.2);
         }
 
         .notification.error {
-            background: var(--error-color);
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            border: 1px solid rgba(255,255,255,0.2);
         }
 
-        @keyframes slideIn {
+        @keyframes slideUp {
             from {
-                transform: translateX(100%);
+                transform: translateY(100%);
                 opacity: 0;
             }
             to {
-                transform: translateX(0);
+                transform: translateY(0);
                 opacity: 1;
             }
         }
 
-        @keyframes slideOut {
+        @keyframes slideDown {
             from {
-                transform: translateX(0);
+                transform: translateY(0);
                 opacity: 1;
             }
             to {
-                transform: translateX(100%);
+                transform: translateY(100%);
                 opacity: 0;
             }
         }
 
-        @media (max-width: 480px) {
-            .card {
-                padding: 32px 20px;
+        /* Suporte para notches */
+        @supports (padding: max(0px)) {
+            body {
+                padding-top: env(safe-area-inset-top);
+                padding-bottom: env(safe-area-inset-bottom);
+                padding-left: env(safe-area-inset-left);
+                padding-right: env(safe-area-inset-right);
             }
-
-            h1 {
-                font-size: 24px;
-            }
-
-            .logo-container {
-                width: 80px;
-                height: 80px;
-            }
-
-            .whatsapp-btn {
-                padding: 16px;
-                font-size: 16px;
+            
+            .notification {
+                bottom: max(20px, env(safe-area-inset-bottom));
             }
         }
     </style>
@@ -476,18 +695,33 @@
     <div class="container">
         <div class="card">
             <div class="header">
-                <div class="logo-container">
-                    <img src="logo.png" alt="WhatsApp Direct Logo">
+                <div class="logo-container" id="logoContainer">
+                    <img src="logo.png" alt="WhatsApp Direct Logo" id="logo">
                 </div>
                 <h1>WhatsApp Direct</h1>
-                <p class="subtitle">Converse sem salvar contato</p>
+                <p class="subtitle">⚡ Conversas instantâneas sem salvar contato</p>
+            </div>
+
+            <div class="stats-container" id="statsContainer">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalCalls">0</div>
+                    <div class="stat-label">chamadas</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="uniqueContacts">0</div>
+                    <div class="stat-label">contatos</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="lastWeek">0</div>
+                    <div class="stat-label">7 dias</div>
+                </div>
             </div>
 
             <div class="form-container">
                 <div class="input-group">
                     <label for="phone">
                         <i class="fas fa-phone-alt"></i>
-                        Número de Telefone
+                        Número com DDD
                     </label>
                     <div class="phone-input" id="phoneInputContainer">
                         <span class="country-code">+55</span>
@@ -497,20 +731,45 @@
                             placeholder="(11) 99999-9999"
                             maxlength="15"
                             autocomplete="off"
+                            inputmode="numeric"
                         >
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <div class="quick-btn" id="pasteBtn">
+                            <i class="fas fa-paste"></i> Colar
+                        </div>
+                        <div class="quick-btn" id="clearBtn">
+                            <i class="fas fa-eraser"></i> Limpar
+                        </div>
                     </div>
                 </div>
 
                 <div class="input-group">
                     <label for="message">
                         <i class="fas fa-comment"></i>
-                        Mensagem (opcional)
+                        Mensagem
                     </label>
                     <textarea 
                         id="message" 
-                        placeholder="Digite uma mensagem inicial..."
-                        rows="3"
+                        placeholder="Digite sua mensagem..."
+                        rows="2"
                     ></textarea>
+                    
+                    <div class="message-templates">
+                        <span class="template-chip" data-message="Olá! Tudo bem?">
+                            <i class="fas fa-hand-wave"></i> Saudação
+                        </span>
+                        <span class="template-chip" data-message="Gostaria de mais informações sobre">
+                            <i class="fas fa-info-circle"></i> Informações
+                        </span>
+                        <span class="template-chip" data-message="Podemos conversar?">
+                            <i class="fas fa-phone"></i> Ligação
+                        </span>
+                        <span class="template-chip" data-message="Obrigado pelo contato!">
+                            <i class="fas fa-heart"></i> Agradecer
+                        </span>
+                    </div>
                 </div>
 
                 <button id="whatsappBtn" class="whatsapp-btn" disabled>
@@ -519,13 +778,22 @@
                 </button>
 
                 <div class="info-box">
-                    <i class="fas fa-info-circle"></i>
-                    <span>Você será redirecionado para o WhatsApp sem precisar salvar o contato</span>
+                    <i class="fas fa-shield-alt"></i>
+                    <span><strong>Privacidade total:</strong> Seu número não é salvo, apenas o histórico local</span>
                 </div>
             </div>
 
             <div class="recent-contacts">
-                <h3>Contatos Recentes <span class="recent-count" id="recentCount">0</span></h3>
+                <div class="recent-header">
+                    <h3>
+                        <i class="fas fa-history"></i>
+                        Histórico Local
+                        <span class="recent-count" id="recentCount">0</span>
+                    </h3>
+                    <button class="clear-btn" id="clearHistoryBtn">
+                        <i class="fas fa-trash"></i> Limpar
+                    </button>
+                </div>
                 <div id="recentList" class="recent-list">
                     <!-- Contatos serão inseridos aqui via JavaScript -->
                 </div>
@@ -542,11 +810,22 @@
                 this.whatsappBtn = document.getElementById('whatsappBtn');
                 this.recentList = document.getElementById('recentList');
                 this.recentCount = document.getElementById('recentCount');
+                this.logo = document.getElementById('logo');
+                this.pasteBtn = document.getElementById('pasteBtn');
+                this.clearBtn = document.getElementById('clearBtn');
+                this.clearHistoryBtn = document.getElementById('clearHistoryBtn');
+                this.templateChips = document.querySelectorAll('.template-chip');
+                this.totalCallsEl = document.getElementById('totalCalls');
+                this.uniqueContactsEl = document.getElementById('uniqueContacts');
+                this.lastWeekEl = document.getElementById('lastWeek');
                 
-                this.MAX_RECENT = 5;
+                this.MAX_RECENT = 10;
                 this.recentContacts = this.loadRecentContacts();
+                this.totalCalls = this.loadTotalCalls();
                 
                 this.init();
+                this.handleLogoFallback();
+                this.updateStats();
             }
 
             init() {
@@ -556,8 +835,22 @@
                 this.validatePhoneOnInput();
             }
 
+            handleLogoFallback() {
+                this.logo.onerror = () => {
+                    this.logo.style.display = 'none';
+                    const fallback = document.createElement('i');
+                    fallback.className = 'fab fa-whatsapp';
+                    fallback.style.fontSize = '70px';
+                    fallback.style.color = '#25D366';
+                    document.getElementById('logoContainer').appendChild(fallback);
+                };
+            }
+
             setupEventListeners() {
-                this.whatsappBtn.addEventListener('click', () => this.openWhatsApp());
+                this.whatsappBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.openWhatsApp();
+                });
                 
                 this.phoneInput.addEventListener('keypress', (e) => {
                     if (e.key === 'Enter') {
@@ -566,9 +859,62 @@
                     }
                 });
 
-                // Atualiza título da aba quando a página ganha foco
-                window.addEventListener('focus', () => {
-                    document.title = 'WhatsApp Direct - Chamada Rápida';
+                this.pasteBtn.addEventListener('click', async () => {
+                    try {
+                        const text = await navigator.clipboard.readText();
+                        const numbers = text.replace(/\D/g, '');
+                        if (numbers.length >= 10) {
+                            this.phoneInput.value = this.formatPhoneNumber(numbers.slice(0, 11));
+                            this.validatePhoneOnInput();
+                            this.showNotification('Número colado com sucesso!', 'success');
+                        } else {
+                            this.showNotification('Texto copiado não contém um número válido', 'error');
+                        }
+                    } catch (err) {
+                        this.showNotification('Não foi possível colar', 'error');
+                    }
+                });
+
+                this.clearBtn.addEventListener('click', () => {
+                    this.phoneInput.value = '';
+                    this.messageInput.value = '';
+                    this.validatePhoneOnInput();
+                    this.phoneContainer.classList.remove('valid');
+                });
+
+                this.clearHistoryBtn.addEventListener('click', () => {
+                    if (confirm('Limpar todo o histórico?')) {
+                        this.recentContacts = [];
+                        this.saveRecentContacts();
+                        this.updateRecentList();
+                        this.showNotification('Histórico limpo!', 'success');
+                        this.updateStats();
+                        
+                        if (navigator.vibrate) {
+                            navigator.vibrate(50);
+                        }
+                    }
+                });
+
+                this.templateChips.forEach(chip => {
+                    chip.addEventListener('click', () => {
+                        const message = chip.dataset.message;
+                        this.messageInput.value = message;
+                        this.messageInput.focus();
+                        
+                        if (navigator.vibrate) {
+                            navigator.vibrate(20);
+                        }
+                    });
+                });
+
+                this.phoneInput.addEventListener('focus', () => {
+                    document.body.style.transform = 'none';
+                });
+
+                // Logo clicável
+                document.querySelector('.logo-container').addEventListener('click', () => {
+                    this.showNotification('WhatsApp Direct v2.0', 'success');
                 });
             }
 
@@ -631,16 +977,21 @@
                 }
                 
                 this.saveRecentContact(phone, message);
+                this.totalCalls++;
+                this.saveTotalCalls();
+                this.updateStats();
                 
-                window.open(whatsappUrl, '_blank');
+                if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+                    window.location.href = whatsappUrl;
+                } else {
+                    window.open(whatsappUrl, '_blank');
+                }
                 
-                this.showNotification('Redirecionando para o WhatsApp...', 'success');
+                this.showNotification('Abrindo WhatsApp...', 'success');
                 
-                // Muda o título da aba temporariamente
-                document.title = '✓ Redirecionando...';
-                setTimeout(() => {
-                    document.title = 'WhatsApp Direct - Chamada Rápida';
-                }, 2000);
+                if (navigator.vibrate) {
+                    navigator.vibrate([50, 30, 50]);
+                }
             }
 
             saveRecentContact(phone, message) {
@@ -654,7 +1005,8 @@
                         month: '2-digit',
                         hour: '2-digit',
                         minute: '2-digit'
-                    })
+                    }),
+                    fullDate: new Date().toISOString()
                 };
 
                 const existingIndex = this.recentContacts.findIndex(
@@ -692,6 +1044,31 @@
                 localStorage.setItem('whatsappRecentContacts', JSON.stringify(this.recentContacts));
             }
 
+            loadTotalCalls() {
+                const saved = localStorage.getItem('whatsappTotalCalls');
+                return saved ? parseInt(saved) : 0;
+            }
+
+            saveTotalCalls() {
+                localStorage.setItem('whatsappTotalCalls', this.totalCalls);
+            }
+
+            updateStats() {
+                this.totalCallsEl.textContent = this.totalCalls;
+                
+                const uniqueContacts = new Set(this.recentContacts.map(c => c.rawPhone)).size;
+                this.uniqueContactsEl.textContent = uniqueContacts;
+                
+                const oneWeekAgo = new Date();
+                oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+                
+                const lastWeekCalls = this.recentContacts.filter(c => {
+                    return new Date(c.fullDate) > oneWeekAgo;
+                }).length;
+                
+                this.lastWeekEl.textContent = lastWeekCalls;
+            }
+
             updateRecentList() {
                 if (!this.recentList) return;
 
@@ -699,7 +1076,8 @@
                     this.recentList.innerHTML = `
                         <div class="empty-recent">
                             <i class="fas fa-history"></i>
-                            <p>Nenhum contato recente</p>
+                            <p>Nenhum contato no histórico</p>
+                            <p style="font-size: 10px; margin-top: 8px;">Faça uma chamada para começar</p>
                         </div>
                     `;
                     if (this.recentCount) {
@@ -712,14 +1090,20 @@
                     <div class="recent-item" data-phone="${contact.rawPhone}" data-message="${contact.message === 'Sem mensagem' ? '' : contact.message}">
                         <div class="recent-info">
                             <div class="recent-avatar">
-                                <img src="logo.svg" alt="WhatsApp">
+                                <img src="logo.svg" alt="WhatsApp" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\\'fab fa-whatsapp\\'></i>'">
                             </div>
                             <div class="recent-details">
                                 <h4>${contact.phone}</h4>
-                                <p>${contact.timestamp} • ${contact.message}</p>
+                                <p>
+                                    <i class="far fa-clock"></i>
+                                    ${contact.timestamp}
+                                    ${contact.message !== 'Sem mensagem' ? ' • ' + contact.message.substring(0, 20) + '...' : ''}
+                                </p>
                             </div>
                         </div>
-                        <i class="fas fa-arrow-right"></i>
+                        <div class="recent-actions">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
                     </div>
                 `).join('');
 
@@ -733,7 +1117,7 @@
                         const message = item.dataset.message;
                         
                         this.phoneInput.value = this.formatPhoneNumber(phone);
-                        this.messageInput.value = message;
+                        this.messageInput.value = message || '';
                         this.validatePhoneOnInput();
                         
                         this.phoneInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -741,7 +1125,11 @@
                         this.phoneContainer.style.backgroundColor = '#e8f5e9';
                         setTimeout(() => {
                             this.phoneContainer.style.backgroundColor = '';
-                        }, 500);
+                        }, 300);
+                        
+                        if (navigator.vibrate) {
+                            navigator.vibrate(20);
+                        }
                     });
                 });
             }
@@ -757,30 +1145,18 @@
                 document.body.appendChild(notification);
 
                 setTimeout(() => {
-                    notification.style.animation = 'slideOut 0.3s ease';
+                    notification.style.animation = 'slideDown 0.3s ease';
                     setTimeout(() => {
                         if (document.body.contains(notification)) {
                             document.body.removeChild(notification);
                         }
                     }, 300);
-                }, 3000);
+                }, 2000);
             }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             new WhatsAppManager();
-            
-            // Verifica se o logo existe
-            const logoImg = document.querySelector('.logo-container img');
-            logoImg.onerror = function() {
-                console.log('Logo não encontrado, usando ícone padrão');
-                this.style.display = 'none';
-                const fallbackIcon = document.createElement('i');
-                fallbackIcon.className = 'fab fa-whatsapp';
-                fallbackIcon.style.fontSize = '60px';
-                fallbackIcon.style.color = '#25D366';
-                this.parentElement.appendChild(fallbackIcon);
-            };
         });
     </script>
 </body>
