@@ -4,8 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WhatsApp Direct - Chamada Rápida</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="logo.png">
+    <link rel="alternate icon" href="logo.svg">
+    <link rel="apple-touch-icon" href="logo.svg">
+    
+    <!-- Fonts e Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <style>
         :root {
             --primary-color: #25D366;
@@ -86,27 +94,28 @@
             margin-bottom: 32px;
         }
 
-        .icon-container {
-            width: 80px;
-            height: 80px;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            border-radius: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .logo-container {
+            width: 100px;
+            height: 100px;
             margin: 0 auto 24px;
-            box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3);
-            transform: rotate(-5deg);
-            transition: transform 0.3s ease;
+            position: relative;
         }
 
-        .icon-container:hover {
-            transform: rotate(0deg) scale(1.05);
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(37, 211, 102, 0.3));
+            animation: floatLogo 3s ease-in-out infinite;
         }
 
-        .icon-container i {
-            font-size: 40px;
-            color: white;
+        @keyframes floatLogo {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-5px) rotate(2deg);
+            }
         }
 
         h1 {
@@ -351,6 +360,12 @@
             font-size: 16px;
         }
 
+        .recent-avatar img {
+            width: 24px;
+            height: 24px;
+            filter: brightness(0) invert(1);
+        }
+
         .recent-details h4 {
             font-size: 15px;
             font-weight: 600;
@@ -445,13 +460,9 @@
                 font-size: 24px;
             }
 
-            .icon-container {
-                width: 64px;
-                height: 64px;
-            }
-
-            .icon-container i {
-                font-size: 32px;
+            .logo-container {
+                width: 80px;
+                height: 80px;
             }
 
             .whatsapp-btn {
@@ -465,8 +476,8 @@
     <div class="container">
         <div class="card">
             <div class="header">
-                <div class="icon-container">
-                    <i class="fab fa-whatsapp"></i>
+                <div class="logo-container">
+                    <img src="logo.png" alt="WhatsApp Direct Logo">
                 </div>
                 <h1>WhatsApp Direct</h1>
                 <p class="subtitle">Converse sem salvar contato</p>
@@ -502,7 +513,7 @@
                     ></textarea>
                 </div>
 
-                <button id="whatsappBtn" class="whatsapp-btn">
+                <button id="whatsappBtn" class="whatsapp-btn" disabled>
                     <i class="fab fa-whatsapp"></i>
                     Iniciar Conversa
                 </button>
@@ -553,6 +564,11 @@
                         e.preventDefault();
                         this.openWhatsApp();
                     }
+                });
+
+                // Atualiza título da aba quando a página ganha foco
+                window.addEventListener('focus', () => {
+                    document.title = 'WhatsApp Direct - Chamada Rápida';
                 });
             }
 
@@ -619,6 +635,12 @@
                 window.open(whatsappUrl, '_blank');
                 
                 this.showNotification('Redirecionando para o WhatsApp...', 'success');
+                
+                // Muda o título da aba temporariamente
+                document.title = '✓ Redirecionando...';
+                setTimeout(() => {
+                    document.title = 'WhatsApp Direct - Chamada Rápida';
+                }, 2000);
             }
 
             saveRecentContact(phone, message) {
@@ -690,7 +712,7 @@
                     <div class="recent-item" data-phone="${contact.rawPhone}" data-message="${contact.message === 'Sem mensagem' ? '' : contact.message}">
                         <div class="recent-info">
                             <div class="recent-avatar">
-                                <i class="fab fa-whatsapp"></i>
+                                <img src="logo.svg" alt="WhatsApp">
                             </div>
                             <div class="recent-details">
                                 <h4>${contact.phone}</h4>
@@ -747,6 +769,18 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             new WhatsAppManager();
+            
+            // Verifica se o logo existe
+            const logoImg = document.querySelector('.logo-container img');
+            logoImg.onerror = function() {
+                console.log('Logo não encontrado, usando ícone padrão');
+                this.style.display = 'none';
+                const fallbackIcon = document.createElement('i');
+                fallbackIcon.className = 'fab fa-whatsapp';
+                fallbackIcon.style.fontSize = '60px';
+                fallbackIcon.style.color = '#25D366';
+                this.parentElement.appendChild(fallbackIcon);
+            };
         });
     </script>
 </body>
