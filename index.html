@@ -3,16 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>WhatsApp Direct - Mobile</title>
+    <title>WhatsApp Business Pro - Disparo em Massa</title>
     
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="logo.png">
-    <link rel="alternate icon" href="logo.svg">
-    <link rel="apple-touch-icon" href="logo.svg">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
     
     <!-- Fonts e Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    
+    <!-- SheetJS para ler Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     
     <style>
         * {
@@ -23,102 +28,78 @@
         }
 
         :root {
-            --primary-color: #25D366;
+            --primary: #25D366;
             --primary-dark: #128C7E;
-            --secondary-color: #075E54;
-            --background-start: #0A3F38;
-            --background-end: #128C7E;
-            --card-bg: rgba(255, 255, 255, 0.95);
-            --text-primary: #075E54;
-            --text-secondary: #3D4F5C;
-            --border-color: rgba(37, 211, 102, 0.2);
-            --hover-color: rgba(37, 211, 102, 0.1);
-            --success-color: #25D366;
-            --error-color: #f44336;
-            --whatsapp-dark: #075E54;
+            --secondary: #075E54;
+            --bg-start: #0A3F38;
+            --bg-end: #128C7E;
+            --card-bg: #ffffff;
+            --text: #075E54;
+            --text-light: #3D4F5C;
+            --border: rgba(37, 211, 102, 0.2);
+            --hover: rgba(37, 211, 102, 0.1);
+            --success: #25D366;
+            --error: #f44336;
+            --warning: #ff9800;
         }
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(145deg, var(--background-start) 0%, var(--background-end) 100%);
+            background: linear-gradient(145deg, var(--bg-start), var(--bg-end));
             min-height: 100vh;
-            min-height: -webkit-fill-available;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 0;
-            position: relative;
-            overflow-x: hidden;
-        }
-
-        html {
-            height: -webkit-fill-available;
-        }
-
-        body::before {
-            content: '';
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%);
-            pointer-events: none;
-        }
-
-        body::after {
-            content: '';
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.05"><path d="M50 0 L100 50 L50 100 L0 50 Z" fill="white"/></svg>');
-            background-size: 60px 60px;
-            pointer-events: none;
+            padding: 16px 12px;
         }
 
         .container {
             width: 100%;
-            height: 100vh;
-            height: -webkit-fill-available;
-            position: relative;
-            z-index: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 12px;
+            max-width: 500px;
         }
 
         .card {
             background: var(--card-bg);
             border-radius: 32px;
-            padding: 28px 22px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            width: 100%;
-            max-width: 400px;
-            animation: slideUp 0.5s ease-out;
+            padding: 20px 16px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            margin: 8px 0;
+            position: relative;
         }
 
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 30px;
+            padding: 8px 15px;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            z-index: 10;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .logout-btn i {
+            font-size: 14px;
         }
 
         .header {
             text-align: center;
-            margin-bottom: 28px;
+            margin-bottom: 16px;
         }
 
         .logo-container {
-            width: 90px;
-            height: 90px;
-            margin: 0 auto 16px;
-            position: relative;
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 8px;
             cursor: pointer;
         }
 
@@ -126,501 +107,568 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 15px 25px rgba(37, 211, 102, 0.4));
-            animation: floatLogo 3s ease-in-out infinite;
-            transition: transform 0.3s ease;
+            animation: float 3s ease-in-out infinite;
         }
 
-        .logo-container:active img {
-            transform: scale(0.95);
-        }
-
-        @keyframes floatLogo {
-            0%, 100% {
-                transform: translateY(0) rotate(0deg);
-            }
-            50% {
-                transform: translateY(-8px) rotate(3deg);
-            }
-        }
-
-        .logo-container i {
-            font-size: 70px;
-            color: var(--primary-color);
-            filter: drop-shadow(0 15px 25px rgba(37, 211, 102, 0.4));
-            animation: floatLogo 3s ease-in-out infinite;
+        @keyframes float {
+            0%,100%{transform:translateY(0) rotate(0)}
+            50%{transform:translateY(-5px) rotate(2deg)}
         }
 
         h1 {
-            font-size: 26px;
+            font-size: 22px;
             font-weight: 800;
-            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 6px;
-            letter-spacing: -0.5px;
+            color: var(--text);
+            margin-bottom: 2px;
         }
 
-        .subtitle {
-            color: var(--text-secondary);
-            font-size: 14px;
-            font-weight: 500;
-            background: rgba(37, 211, 102, 0.1);
-            display: inline-block;
-            padding: 4px 16px;
+        .badge {
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            padding: 2px 10px;
             border-radius: 30px;
+            display: inline-block;
         }
 
-        .stats-container {
+        .login-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .login-form {
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 15px 18px;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            font-size: 16px;
+            outline: none;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .login-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--hover);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
             display: flex;
-            justify-content: space-around;
-            margin-bottom: 24px;
-            background: rgba(37, 211, 102, 0.08);
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            margin: 20px 0 15px;
+            box-shadow: 0 10px 20px rgba(37,211,102,0.3);
+        }
+
+        .login-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--hover);
             padding: 12px;
             border-radius: 20px;
+            font-size: 13px;
+            color: var(--text);
+            margin-top: 20px;
         }
 
-        .stat-item {
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--hover);
+            padding: 4px;
+            border-radius: 40px;
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 8px 0;
+            border: none;
+            background: transparent;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--text);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: var(--hover);
+            padding: 10px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+
+        .stat {
             text-align: center;
         }
 
         .stat-value {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 700;
-            color: var(--primary-dark);
+            color: var(--text);
         }
 
         .stat-label {
-            font-size: 11px;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        .form-container {
-            margin-bottom: 24px;
+            font-size: 10px;
+            color: var(--text-light);
         }
 
         .input-group {
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         label {
             display: flex;
             align-items: center;
-            gap: 6px;
-            font-size: 13px;
+            gap: 4px;
+            font-size: 12px;
             font-weight: 600;
-            color: var(--primary-dark);
-            margin-bottom: 6px;
+            color: var(--text);
+            margin-bottom: 4px;
             margin-left: 4px;
         }
 
-        label i {
-            color: var(--primary-color);
-            font-size: 14px;
+        .phone-row {
+            display: flex;
+            gap: 6px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 2px;
+        }
+
+        .country-select {
+            padding: 8px 10px;
+            border: none;
+            background: var(--hover);
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            outline: none;
+            min-width: 85px;
+            cursor: pointer;
         }
 
         .phone-input {
+            flex: 1;
+            padding: 8px 10px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            background: transparent;
+        }
+
+        textarea, .numbers-area {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            outline: none;
+            background: white;
+        }
+
+        textarea:focus, .phone-input:focus, .numbers-area:focus {
+            border-color: var(--primary);
+        }
+
+        .helper {
+            font-size: 10px;
+            color: var(--text-light);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .upload-area {
+            background: var(--hover);
+            border: 2px dashed var(--primary);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px 0;
+        }
+
+        .upload-area:hover {
+            background: rgba(37,211,102,0.15);
+        }
+
+        .upload-area i {
+            font-size: 32px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .upload-area h4 {
+            font-size: 14px;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .upload-area p {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+
+        .file-info {
+            background: white;
+            border-radius: 14px;
+            padding: 12px;
+            margin: 10px 0;
+            display: none;
+            border: 2px solid var(--primary);
+        }
+
+        .file-info .filename {
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
             display: flex;
             align-items: center;
             gap: 6px;
-            background: white;
-            border: 2px solid rgba(37, 211, 102, 0.3);
-            border-radius: 18px;
-            padding: 4px 4px 4px 16px;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
         }
 
-        .phone-input:focus-within {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.2);
-            transform: scale(1.02);
-        }
-
-        .phone-input.valid {
-            border-color: var(--primary-color);
-            background: linear-gradient(to right, white, rgba(37, 211, 102, 0.05));
-        }
-
-        .country-code {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--primary-dark);
-            background: rgba(37, 211, 102, 0.1);
-            padding: 6px 12px;
-            border-radius: 12px;
-        }
-
-        .phone-input input {
-            flex: 1;
-            border: none;
-            background: transparent;
-            padding: 14px 12px 14px 6px;
-            font-size: 16px;
-            font-weight: 500;
-            color: var(--text-primary);
-            outline: none;
-            -webkit-appearance: none;
-        }
-
-        .phone-input input::placeholder {
-            color: #9AA6B2;
-            font-weight: 400;
-            font-size: 14px;
+        .file-info .stats {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 4px;
+            display: flex;
+            justify-content: space-between;
         }
 
         .quick-actions {
             display: flex;
-            gap: 8px;
-            margin-top: 8px;
+            gap: 4px;
+            margin: 8px 0;
             flex-wrap: wrap;
         }
 
         .quick-btn {
             background: white;
-            border: 1.5px solid rgba(37, 211, 102, 0.3);
+            border: 1.5px solid var(--border);
             border-radius: 30px;
-            padding: 8px 14px;
-            font-size: 13px;
+            padding: 8px 12px;
+            font-size: 11px;
             font-weight: 600;
-            color: var(--primary-dark);
-            display: inline-flex;
+            color: var(--text);
+            display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
             cursor: pointer;
-            transition: all 0.2s ease;
             flex: 1;
             justify-content: center;
-            min-width: 100px;
+            min-width: 70px;
         }
 
         .quick-btn i {
-            color: var(--primary-color);
-            font-size: 14px;
+            font-size: 12px;
         }
 
         .quick-btn:active {
-            background: var(--primary-color);
+            background: var(--primary);
             color: white;
-            border-color: var(--primary-color);
+            border-color: var(--primary);
+        }
+
+        .media-section {
+            margin: 12px 0;
+        }
+
+        .media-btn {
+            width: 100%;
+            background: var(--hover);
+            border: 2px dashed var(--primary);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .media-btn i {
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        .media-btn span {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .media-btn:active {
+            background: var(--primary);
+        }
+
+        .media-btn:active i,
+        .media-btn:active span {
+            color: white;
+        }
+
+        .preview-container {
+            position: relative;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .preview-image {
+            width: 100%;
+            max-height: 150px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid var(--primary);
+        }
+
+        .remove-image {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            margin: 16px 0;
+            box-shadow: 0 10px 20px rgba(37,211,102,0.3);
+        }
+
+        .action-btn.small {
+            padding: 12px;
+            font-size: 14px;
+            margin: 8px 0;
+        }
+
+        .action-btn:active {
             transform: scale(0.98);
         }
 
-        .quick-btn:active i {
-            color: white;
+        .action-btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
         }
 
-        textarea {
+        .progress-bar {
             width: 100%;
-            padding: 16px;
+            height: 6px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .numbers-preview {
             background: white;
-            border: 2px solid rgba(37, 211, 102, 0.3);
-            border-radius: 18px;
-            font-size: 15px;
-            font-family: 'Inter', sans-serif;
-            resize: none;
-            transition: all 0.3s ease;
-            outline: none;
-            -webkit-appearance: none;
-            color: var(--text-primary);
-            font-weight: 500;
+            border-radius: 14px;
+            padding: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+            border: 2px solid var(--primary);
+            display: none;
         }
 
-        textarea:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.2);
-            transform: scale(1.02);
-        }
-
-        .message-templates {
+        .numbers-preview h4 {
+            font-size: 12px;
+            color: var(--text);
+            margin-bottom: 8px;
             display: flex;
-            gap: 6px;
-            margin-top: 8px;
-            flex-wrap: wrap;
-        }
-
-        .template-chip {
-            background: rgba(37, 211, 102, 0.1);
-            border: none;
-            border-radius: 30px;
-            padding: 6px 12px;
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--primary-dark);
-            display: inline-flex;
             align-items: center;
             gap: 4px;
-            cursor: pointer;
-            transition: all 0.2s ease;
         }
 
-        .template-chip:active {
-            background: var(--primary-color);
-            color: white;
-            transform: scale(0.95);
-        }
-
-        .template-chip i {
-            font-size: 10px;
-        }
-
-        .whatsapp-btn {
-            width: 100%;
-            padding: 18px;
-            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
-            border: none;
-            border-radius: 30px;
-            color: white;
-            font-size: 18px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin: 24px 0 16px;
-            box-shadow: 0 15px 25px rgba(37, 211, 102, 0.4);
-            -webkit-appearance: none;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .whatsapp-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            transition: left 0.5s ease;
-        }
-
-        .whatsapp-btn:active::before {
-            left: 100%;
-        }
-
-        .whatsapp-btn:active:not(:disabled) {
-            transform: scale(0.97);
-            box-shadow: 0 8px 15px rgba(37, 211, 102, 0.3);
-        }
-
-        .whatsapp-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            background: linear-gradient(135deg, #9AA6B2 0%, #6B7A8A 100%);
-            box-shadow: none;
-        }
-
-        .whatsapp-btn i {
-            font-size: 24px;
-            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.2));
-        }
-
-        .info-box {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 14px;
-            background: rgba(37, 211, 102, 0.08);
-            border-radius: 20px;
-            color: var(--text-secondary);
-            font-size: 12px;
-            line-height: 1.4;
-            border: 1px dashed var(--primary-color);
-        }
-
-        .info-box i {
-            color: var(--primary-color);
-            font-size: 18px;
-        }
-
-        .recent-contacts {
-            border-top: 2px solid rgba(37, 211, 102, 0.2);
-            padding-top: 20px;
-        }
-
-        .recent-header {
+        .number-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 12px;
+            padding: 6px 8px;
+            border-bottom: 1px solid var(--border);
+            font-size: 11px;
         }
 
-        .recent-header h3 {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--primary-dark);
+        .number-item:last-child {
+            border-bottom: none;
+        }
+
+        .number-item i {
+            color: var(--success);
+        }
+
+        .qr-container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            margin: 12px 0;
+            border: 2px dashed var(--primary);
+            display: none;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        #qrcode canvas {
+            max-width: 180px;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        .qr-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .history {
+            border-top: 2px solid var(--border);
+            padding-top: 16px;
+        }
+
+        .history-header {
             display: flex;
             align-items: center;
-            gap: 6px;
+            justify-content: space-between;
+            margin-bottom: 10px;
         }
 
-        .recent-header h3 i {
-            color: var(--primary-color);
-        }
-
-        .clear-btn {
-            background: none;
-            border: none;
-            color: var(--text-secondary);
-            font-size: 12px;
-            font-weight: 600;
+        .history-header h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
             display: flex;
             align-items: center;
             gap: 4px;
-            cursor: pointer;
-            padding: 6px 10px;
-            border-radius: 20px;
-            background: rgba(37, 211, 102, 0.1);
         }
 
-        .clear-btn:active {
-            background: rgba(37, 211, 102, 0.2);
-            transform: scale(0.95);
-        }
-
-        .recent-count {
-            background: var(--primary-color);
+        .history-count {
+            background: var(--primary);
             color: white;
             padding: 2px 8px;
             border-radius: 30px;
-            font-size: 11px;
-            font-weight: 600;
+            font-size: 10px;
             margin-left: 6px;
         }
 
-        .recent-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-height: 200px;
+        .history-list {
+            max-height: 150px;
             overflow-y: auto;
-            padding-right: 4px;
         }
 
-        .recent-list::-webkit-scrollbar {
-            width: 4px;
-        }
-
-        .recent-list::-webkit-scrollbar-track {
-            background: rgba(37, 211, 102, 0.1);
-            border-radius: 10px;
-        }
-
-        .recent-list::-webkit-scrollbar-thumb {
-            background: var(--primary-color);
-            border-radius: 10px;
-        }
-
-        .recent-item {
+        .history-item {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 12px 16px;
-            background: white;
-            border-radius: 20px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border: 2px solid transparent;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            gap: 10px;
+            padding: 8px 12px;
+            background: var(--hover);
+            border-radius: 12px;
+            margin-bottom: 6px;
         }
 
-        .recent-item:active {
-            border-color: var(--primary-color);
-            transform: translateX(4px) scale(0.99);
-            background: rgba(37, 211, 102, 0.05);
-        }
-
-        .recent-info {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex: 1;
-        }
-
-        .recent-avatar {
-            width: 44px;
-            height: 44px;
-            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
-            border-radius: 15px;
+        .history-avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 12px rgba(37, 211, 102, 0.2);
-        }
-
-        .recent-avatar img {
-            width: 26px;
-            height: 26px;
-            filter: brightness(0) invert(1);
-        }
-
-        .recent-avatar i {
             color: white;
-            font-size: 24px;
         }
 
-        .recent-details {
+        .history-info {
             flex: 1;
         }
 
-        .recent-details h4 {
-            font-size: 15px;
+        .history-info h4 {
+            font-size: 12px;
             font-weight: 700;
-            color: var(--primary-dark);
-            margin-bottom: 4px;
+            color: var(--text);
         }
 
-        .recent-details p {
-            font-size: 11px;
-            color: var(--text-secondary);
-            font-weight: 500;
+        .history-info p {
+            font-size: 9px;
+            color: var(--text-light);
             display: flex;
             align-items: center;
-            gap: 6px;
-        }
-
-        .recent-details p i {
-            color: var(--primary-color);
-            font-size: 10px;
-        }
-
-        .recent-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .recent-actions i {
-            color: var(--primary-color);
-            font-size: 16px;
-            opacity: 0.5;
-            padding: 6px;
-        }
-
-        .recent-actions i:active {
-            opacity: 1;
-            transform: scale(1.2);
-        }
-
-        .empty-recent {
-            text-align: center;
-            padding: 24px;
-            color: var(--text-secondary);
-            font-size: 13px;
-            background: white;
-            border-radius: 20px;
-            border: 2px dashed rgba(37, 211, 102, 0.3);
-        }
-
-        .empty-recent i {
-            font-size: 32px;
-            margin-bottom: 10px;
-            color: var(--primary-color);
-            opacity: 0.5;
+            gap: 4px;
         }
 
         .notification {
@@ -629,534 +677,905 @@
             left: 20px;
             right: 20px;
             color: white;
-            padding: 16px 20px;
+            padding: 14px;
             border-radius: 30px;
-            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 8px;
             z-index: 1000;
             font-weight: 600;
-            font-size: 14px;
-            animation: slideUp 0.3s ease;
-            text-align: center;
-            backdrop-filter: blur(10px);
+            font-size: 13px;
+            animation: slideUp 0.3s;
+            max-width: 400px;
+            margin: 0 auto;
         }
 
-        .notification.success {
-            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-
-        .notification.error {
-            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
-            border: 1px solid rgba(255,255,255,0.2);
-        }
+        .notification.success { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+        .notification.error { background: linear-gradient(135deg, #f44336, #d32f2f); }
+        .notification.warning { background: linear-gradient(135deg, #ff9800, #f57c00); }
 
         @keyframes slideUp {
-            from {
-                transform: translateY(100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
         }
 
         @keyframes slideDown {
-            from {
-                transform: translateY(0);
-                opacity: 1;
-            }
-            to {
-                transform: translateY(100%);
-                opacity: 0;
-            }
-        }
-
-        /* Suporte para notches */
-        @supports (padding: max(0px)) {
-            body {
-                padding-top: env(safe-area-inset-top);
-                padding-bottom: env(safe-area-inset-bottom);
-                padding-left: env(safe-area-inset-left);
-                padding-right: env(safe-area-inset-right);
-            }
-            
-            .notification {
-                bottom: max(20px, env(safe-area-inset-bottom));
-            }
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(100%); opacity: 0; }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="card">
-            <div class="header">
-                <div class="logo-container" id="logoContainer">
-                    <img src="logo.png" alt="WhatsApp Direct Logo" id="logo">
+        <!-- Tela de Login -->
+        <div class="card" id="loginScreen">
+            <div class="login-screen">
+                <div class="logo-container">
+                    <img src="logo.png" alt="Logo" id="loginLogo" onerror="this.src='https://via.placeholder.com/70?text=WA'">
                 </div>
-                <h1>WhatsApp Direct</h1>
-                <p class="subtitle">⚡ Conversas instantâneas sem salvar contato</p>
-            </div>
-
-            <div class="stats-container" id="statsContainer">
-                <div class="stat-item">
-                    <div class="stat-value" id="totalCalls">0</div>
-                    <div class="stat-label">chamadas</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="uniqueContacts">0</div>
-                    <div class="stat-label">contatos</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="lastWeek">0</div>
-                    <div class="stat-label">7 dias</div>
-                </div>
-            </div>
-
-            <div class="form-container">
-                <div class="input-group">
-                    <label for="phone">
-                        <i class="fas fa-phone-alt"></i>
-                        Número com DDD
-                    </label>
-                    <div class="phone-input" id="phoneInputContainer">
-                        <span class="country-code">+55</span>
-                        <input 
-                            type="tel" 
-                            id="phone" 
-                            placeholder="(11) 99999-9999"
-                            maxlength="15"
-                            autocomplete="off"
-                            inputmode="numeric"
-                        >
+                <h1>WhatsApp Business</h1>
+                <div class="badge">PRO</div>
+                
+                <div class="login-form">
+                    <div class="input-group">
+                        <label><i class="fas fa-user"></i> Login</label>
+                        <input type="text" class="login-input" id="loginUser" placeholder="Digite seu login" value="1010">
                     </div>
+                    
+                    <div class="input-group">
+                        <label><i class="fas fa-lock"></i> Senha</label>
+                        <input type="password" class="login-input" id="loginPass" placeholder="Digite sua senha" value="1010">
+                    </div>
+                    
+                    <button class="login-btn" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> Acessar Sistema
+                    </button>
+                    
+                    <div class="login-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Use login: <strong>1010</strong> e senha: <strong>1010</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <div class="card" id="mainContent" style="display: none;">
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Sair
+            </button>
+
+            <div class="header">
+                <div class="logo-container" id="logoClick">
+                    <img src="logo.png" alt="Logo" onerror="this.src='https://via.placeholder.com/70?text=WA'">
+                </div>
+                <h1>WhatsApp Business <span class="badge">PRO</span></h1>
+                <div style="font-size: 11px; color: var(--text-light);">Upload CSV • Excel • Imagem • QR Code</div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <div class="tab active" data-tab="single"><i class="fas fa-user"></i> Individual</div>
+                <div class="tab" data-tab="mass"><i class="fas fa-users"></i> Disparo</div>
+                <div class="tab" data-tab="qr"><i class="fas fa-qrcode"></i> QR Code</div>
+            </div>
+
+            <!-- Tab Individual -->
+            <div class="tab-content active" id="singleTab">
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="totalCalls">0</div>
+                        <div class="stat-label">Total</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="uniqueContacts">0</div>
+                        <div class="stat-label">Contatos</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="weekCalls">0</div>
+                        <div class="stat-label">7 dias</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-phone"></i> Número</label>
+                    <div class="phone-row">
+                        <select class="country-select" id="singleCountry">
+                            <option value="55">🇧🇷 +55</option>
+                            <option value="54">🇦🇷 +54</option>
+                            <option value="56">🇨🇱 +56</option>
+                            <option value="1">🇺🇸 +1</option>
+                            <option value="351">🇵🇹 +351</option>
+                        </select>
+                        <input type="tel" class="phone-input" id="singlePhone" placeholder="(11) 99999-9999" maxlength="15">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-comment"></i> Mensagem</label>
+                    <textarea id="singleMessage" rows="2" placeholder="Digite sua mensagem..."></textarea>
                     
                     <div class="quick-actions">
-                        <div class="quick-btn" id="pasteBtn">
-                            <i class="fas fa-paste"></i> Colar
+                        <div class="quick-btn" data-template="Olá! Tudo bem? Gostaria de oferecer nossos serviços.">
+                            <i class="fas fa-handshake"></i> Comercial
                         </div>
-                        <div class="quick-btn" id="clearBtn">
-                            <i class="fas fa-eraser"></i> Limpar
+                        <div class="quick-btn" data-template="Promoção especial esta semana! Aproveite.">
+                            <i class="fas fa-tag"></i> Promoção
                         </div>
+                        <div class="quick-btn" data-template="Lembrete da sua consulta amanhã.">
+                            <i class="fas fa-bell"></i> Lembrete
+                        </div>
+                    </div>
+                </div>
+
+                <div class="media-section">
+                    <div class="media-btn" id="attachImageBtn">
+                        <i class="fas fa-image"></i>
+                        <span>Anexar Imagem</span>
+                    </div>
+                    
+                    <div class="preview-container" id="singlePreviewContainer">
+                        <img class="preview-image" id="singlePreview" src="#">
+                        <div class="remove-image" id="removeSingleImage"><i class="fas fa-times"></i></div>
+                    </div>
+                </div>
+
+                <button class="action-btn" id="sendSingleBtn" disabled>
+                    <i class="fab fa-whatsapp"></i> Enviar
+                </button>
+            </div>
+
+            <!-- Tab Disparo em Massa -->
+            <div class="tab-content" id="massTab">
+                <div class="input-group">
+                    <label><i class="fas fa-file-upload"></i> Upload de Lista de Contatos</label>
+                    
+                    <!-- Área de Upload -->
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h4>Clique para fazer upload</h4>
+                        <p>Arraste ou selecione um arquivo</p>
+                        <p style="font-size: 9px; margin-top: 5px;">Suporta: CSV, TXT, Excel (XLS, XLSX)</p>
+                    </div>
+                    
+                    <!-- Info do Arquivo -->
+                    <div class="file-info" id="fileInfo">
+                        <div class="filename">
+                            <i class="fas fa-file-excel"></i>
+                            <span id="fileName"></span>
+                        </div>
+                        <div class="stats">
+                            <span id="fileStats"></span>
+                            <span id="validCount"></span>
+                        </div>
+                    </div>
+
+                    <!-- Ou digitar manualmente -->
+                    <label style="margin-top: 15px;"><i class="fas fa-pencil-alt"></i> Ou digite os números (um por linha)</label>
+                    <textarea class="numbers-area" id="massNumbers" rows="3" placeholder="11999999999&#10;11888888888&#10;5511999999999"></textarea>
+                    
+                    <div class="helper">
+                        <i class="fas fa-info-circle"></i> Formatos aceitos: 1199999999, 551199999999, (11) 99999-9999
+                    </div>
+
+                    <div class="quick-actions">
+                        <div class="quick-btn" id="pasteNumbersBtn"><i class="fas fa-paste"></i> Colar</div>
+                        <div class="quick-btn" id="clearNumbersBtn"><i class="fas fa-eraser"></i> Limpar</div>
+                        <div class="quick-btn" id="validateNumbersBtn"><i class="fas fa-check"></i> Validar</div>
                     </div>
                 </div>
 
                 <div class="input-group">
-                    <label for="message">
-                        <i class="fas fa-comment"></i>
-                        Mensagem
-                    </label>
-                    <textarea 
-                        id="message" 
-                        placeholder="Digite sua mensagem..."
-                        rows="2"
-                    ></textarea>
+                    <label><i class="fas fa-comment"></i> Mensagem Padrão</label>
+                    <textarea id="massMessage" rows="2" placeholder="Mensagem para todos os contatos..."></textarea>
+                </div>
+
+                <div class="media-section">
+                    <div class="media-btn" id="massAttachImageBtn">
+                        <i class="fas fa-image"></i>
+                        <span>Anexar Imagem para Disparo</span>
+                    </div>
                     
-                    <div class="message-templates">
-                        <span class="template-chip" data-message="Olá! Tudo bem?">
-                            <i class="fas fa-hand-wave"></i> Saudação
-                        </span>
-                        <span class="template-chip" data-message="Gostaria de mais informações sobre">
-                            <i class="fas fa-info-circle"></i> Informações
-                        </span>
-                        <span class="template-chip" data-message="Podemos conversar?">
-                            <i class="fas fa-phone"></i> Ligação
-                        </span>
-                        <span class="template-chip" data-message="Obrigado pelo contato!">
-                            <i class="fas fa-heart"></i> Agradecer
-                        </span>
+                    <div class="preview-container" id="massPreviewContainer">
+                        <img class="preview-image" id="massPreview" src="#">
+                        <div class="remove-image" id="removeMassImage"><i class="fas fa-times"></i></div>
                     </div>
                 </div>
 
-                <button id="whatsappBtn" class="whatsapp-btn" disabled>
-                    <i class="fab fa-whatsapp"></i>
-                    Iniciar Conversa
+                <div class="numbers-preview" id="numbersPreview">
+                    <h4><i class="fas fa-list"></i> Números Válidos</h4>
+                    <div id="numbersList"></div>
+                </div>
+
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <button class="action-btn" id="sendMassBtn">
+                    <i class="fas fa-rocket"></i> Iniciar Disparo (0)
+                </button>
+            </div>
+
+            <!-- Tab QR Code -->
+            <div class="tab-content" id="qrTab">
+                <div class="input-group">
+                    <label><i class="fas fa-phone"></i> Número</label>
+                    <div class="phone-row">
+                        <select class="country-select" id="qrCountry">
+                            <option value="55">🇧🇷 +55</option>
+                            <option value="54">🇦🇷 +54</option>
+                            <option value="56">🇨🇱 +56</option>
+                            <option value="1">🇺🇸 +1</option>
+                        </select>
+                        <input type="tel" class="phone-input" id="qrPhone" placeholder="(11) 99999-9999" maxlength="15">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-comment"></i> Mensagem (opcional)</label>
+                    <textarea id="qrMessage" rows="2" placeholder="Mensagem pré-definida..."></textarea>
+                </div>
+
+                <button class="action-btn small" id="generateQrBtn">
+                    <i class="fas fa-qrcode"></i> Gerar QR Code
                 </button>
 
-                <div class="info-box">
-                    <i class="fas fa-shield-alt"></i>
-                    <span><strong>Privacidade total:</strong> Seu número não é salvo, apenas o histórico local</span>
+                <div class="qr-container" id="qrContainer">
+                    <div id="qrcode"></div>
+                    <div id="qrNumber" style="font-weight: 700; color: var(--text); margin: 10px 0;"></div>
+                    <div class="qr-actions">
+                        <div class="quick-btn" id="downloadQrBtn"><i class="fas fa-download"></i> Download</div>
+                        <div class="quick-btn" id="shareQrBtn"><i class="fas fa-share"></i> Compartilhar</div>
+                    </div>
                 </div>
             </div>
 
-            <div class="recent-contacts">
-                <div class="recent-header">
-                    <h3>
-                        <i class="fas fa-history"></i>
-                        Histórico Local
-                        <span class="recent-count" id="recentCount">0</span>
-                    </h3>
-                    <button class="clear-btn" id="clearHistoryBtn">
-                        <i class="fas fa-trash"></i> Limpar
-                    </button>
+            <!-- Histórico -->
+            <div class="history">
+                <div class="history-header">
+                    <h3><i class="fas fa-history"></i> Últimos <span class="history-count" id="historyCount">0</span></h3>
+                    <div class="quick-btn" id="clearHistoryBtn"><i class="fas fa-trash"></i> Limpar</div>
                 </div>
-                <div id="recentList" class="recent-list">
-                    <!-- Contatos serão inseridos aqui via JavaScript -->
-                </div>
+                <div class="history-list" id="historyList"></div>
             </div>
         </div>
     </div>
 
     <script>
-        class WhatsAppManager {
+        class WhatsAppBusinessPro {
             constructor() {
-                this.phoneInput = document.getElementById('phone');
-                this.phoneContainer = document.getElementById('phoneInputContainer');
-                this.messageInput = document.getElementById('message');
-                this.whatsappBtn = document.getElementById('whatsappBtn');
-                this.recentList = document.getElementById('recentList');
-                this.recentCount = document.getElementById('recentCount');
-                this.logo = document.getElementById('logo');
-                this.pasteBtn = document.getElementById('pasteBtn');
-                this.clearBtn = document.getElementById('clearBtn');
-                this.clearHistoryBtn = document.getElementById('clearHistoryBtn');
-                this.templateChips = document.querySelectorAll('.template-chip');
-                this.totalCallsEl = document.getElementById('totalCalls');
-                this.uniqueContactsEl = document.getElementById('uniqueContacts');
-                this.lastWeekEl = document.getElementById('lastWeek');
-                
-                this.MAX_RECENT = 10;
-                this.recentContacts = this.loadRecentContacts();
-                this.totalCalls = this.loadTotalCalls();
-                
-                this.init();
-                this.handleLogoFallback();
-                this.updateStats();
+                this.checkLoginStatus();
+                this.setupLogin();
             }
 
-            init() {
-                this.setupEventListeners();
-                this.formatPhoneInput();
-                this.updateRecentList();
-                this.validatePhoneOnInput();
+            checkLoginStatus() {
+                const isLoggedIn = localStorage.getItem('whatsappLoggedIn') === 'true';
+                if (isLoggedIn) {
+                    this.showMainContent();
+                }
             }
 
-            handleLogoFallback() {
-                this.logo.onerror = () => {
-                    this.logo.style.display = 'none';
-                    const fallback = document.createElement('i');
-                    fallback.className = 'fab fa-whatsapp';
-                    fallback.style.fontSize = '70px';
-                    fallback.style.color = '#25D366';
-                    document.getElementById('logoContainer').appendChild(fallback);
+            setupLogin() {
+                const loginBtn = document.getElementById('loginBtn');
+                const loginUser = document.getElementById('loginUser');
+                const loginPass = document.getElementById('loginPass');
+                
+                loginBtn.addEventListener('click', () => {
+                    const user = loginUser.value;
+                    const pass = loginPass.value;
+                    
+                    if (user === '1010' && pass === '1010') {
+                        localStorage.setItem('whatsappLoggedIn', 'true');
+                        this.showMainContent();
+                        this.showNotification('Login realizado com sucesso!', 'success');
+                    } else {
+                        this.showNotification('Login ou senha incorretos!', 'error');
+                    }
+                });
+
+                loginPass.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        loginBtn.click();
+                    }
+                });
+            }
+
+            showMainContent() {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                this.initApp();
+            }
+
+            logout() {
+                localStorage.removeItem('whatsappLoggedIn');
+                document.getElementById('loginScreen').style.display = 'block';
+                document.getElementById('mainContent').style.display = 'none';
+                this.showNotification('Logout realizado!', 'success');
+            }
+
+            initApp() {
+                this.data = {
+                    totalCalls: 0,
+                    contacts: [],
+                    history: []
                 };
+                
+                this.currentImage = {
+                    single: null,
+                    mass: null
+                };
+                
+                this.uploadedNumbers = [];
+                
+                this.loadData();
+                this.setupEventListeners();
+                this.setupInputMasks();
+                this.setupFileUpload();
+                this.updateStats();
+                this.updateHistory();
             }
 
             setupEventListeners() {
-                this.whatsappBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    this.openWhatsApp();
-                });
-                
-                this.phoneInput.addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        this.openWhatsApp();
-                    }
-                });
+                // Logout
+                document.getElementById('logoutBtn').addEventListener('click', () => this.logout());
 
-                this.pasteBtn.addEventListener('click', async () => {
-                    try {
-                        const text = await navigator.clipboard.readText();
-                        const numbers = text.replace(/\D/g, '');
-                        if (numbers.length >= 10) {
-                            this.phoneInput.value = this.formatPhoneNumber(numbers.slice(0, 11));
-                            this.validatePhoneOnInput();
-                            this.showNotification('Número colado com sucesso!', 'success');
-                        } else {
-                            this.showNotification('Texto copiado não contém um número válido', 'error');
-                        }
-                    } catch (err) {
-                        this.showNotification('Não foi possível colar', 'error');
-                    }
-                });
-
-                this.clearBtn.addEventListener('click', () => {
-                    this.phoneInput.value = '';
-                    this.messageInput.value = '';
-                    this.validatePhoneOnInput();
-                    this.phoneContainer.classList.remove('valid');
-                });
-
-                this.clearHistoryBtn.addEventListener('click', () => {
-                    if (confirm('Limpar todo o histórico?')) {
-                        this.recentContacts = [];
-                        this.saveRecentContacts();
-                        this.updateRecentList();
-                        this.showNotification('Histórico limpo!', 'success');
-                        this.updateStats();
+                // Tabs
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                         
-                        if (navigator.vibrate) {
-                            navigator.vibrate(50);
-                        }
-                    }
+                        tab.classList.add('active');
+                        document.getElementById(tab.dataset.tab + 'Tab').classList.add('active');
+                    });
                 });
 
-                this.templateChips.forEach(chip => {
-                    chip.addEventListener('click', () => {
-                        const message = chip.dataset.message;
-                        this.messageInput.value = message;
-                        this.messageInput.focus();
+                // Logo click
+                document.getElementById('logoClick').addEventListener('click', () => {
+                    this.showNotification('WhatsApp Business Pro v5.0 - Upload de Arquivos', 'success');
+                });
+
+                // Single phone validation
+                const singlePhone = document.getElementById('singlePhone');
+                singlePhone.addEventListener('input', () => {
+                    this.formatPhone(singlePhone);
+                    document.getElementById('sendSingleBtn').disabled = singlePhone.value.replace(/\D/g,'').length < 10;
+                });
+
+                // Send single
+                document.getElementById('sendSingleBtn').addEventListener('click', () => this.sendSingle());
+
+                // Attach image
+                document.getElementById('attachImageBtn').addEventListener('click', () => this.attachImage('single'));
+                document.getElementById('massAttachImageBtn').addEventListener('click', () => this.attachImage('mass'));
+
+                // Remove image
+                document.getElementById('removeSingleImage').addEventListener('click', () => this.removeImage('single'));
+                document.getElementById('removeMassImage').addEventListener('click', () => this.removeImage('mass'));
+
+                // Templates
+                document.querySelectorAll('[data-template]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const activeTab = document.querySelector('.tab-content.active');
+                        const message = btn.dataset.template;
                         
-                        if (navigator.vibrate) {
-                            navigator.vibrate(20);
+                        if (activeTab.id === 'singleTab') {
+                            document.getElementById('singleMessage').value = message;
+                        } else if (activeTab.id === 'massTab') {
+                            document.getElementById('massMessage').value = message;
                         }
                     });
                 });
 
-                this.phoneInput.addEventListener('focus', () => {
-                    document.body.style.transform = 'none';
-                });
+                // Mass actions
+                document.getElementById('pasteNumbersBtn').addEventListener('click', () => this.pasteNumbers());
+                document.getElementById('clearNumbersBtn').addEventListener('click', () => this.clearNumbers());
+                document.getElementById('validateNumbersBtn').addEventListener('click', () => this.validateNumbers());
+                document.getElementById('sendMassBtn').addEventListener('click', () => this.sendMass());
 
-                // Logo clicável
-                document.querySelector('.logo-container').addEventListener('click', () => {
-                    this.showNotification('WhatsApp Direct v2.0', 'success');
+                // QR Code
+                document.getElementById('generateQrBtn').addEventListener('click', () => this.generateQR());
+                document.getElementById('downloadQrBtn').addEventListener('click', () => this.downloadQR());
+                document.getElementById('shareQrBtn').addEventListener('click', () => this.shareQR());
+
+                // History
+                document.getElementById('clearHistoryBtn').addEventListener('click', () => this.clearHistory());
+
+                // Mass numbers input
+                document.getElementById('massNumbers').addEventListener('input', () => {
+                    this.uploadedNumbers = [];
+                    document.getElementById('fileInfo').style.display = 'none';
                 });
             }
 
-            formatPhoneInput() {
-                this.phoneInput.addEventListener('input', (e) => {
-                    let value = e.target.value.replace(/\D/g, '');
+            setupInputMasks() {
+                document.querySelectorAll('.phone-input').forEach(input => {
+                    input.addEventListener('input', () => this.formatPhone(input));
+                });
+            }
+
+            setupFileUpload() {
+                const uploadArea = document.getElementById('uploadArea');
+                
+                uploadArea.addEventListener('click', () => {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = '.csv,.txt,.xls,.xlsx,text/csv,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
                     
-                    if (value.length > 11) {
-                        value = value.slice(0, 11);
-                    }
-                    
-                    if (value.length > 0) {
-                        if (value.length <= 10) {
-                            value = value.replace(/^(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
-                        } else {
-                            value = value.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+                    input.onchange = (e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                            this.processFile(file);
                         }
-                    }
+                    };
                     
-                    e.target.value = value;
-                    this.validatePhoneOnInput();
+                    input.click();
+                });
+
+                // Drag and drop
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.background = 'rgba(37,211,102,0.2)';
+                });
+
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.style.background = '';
+                });
+
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.background = '';
+                    
+                    const file = e.dataTransfer.files[0];
+                    if (file) {
+                        this.processFile(file);
+                    }
                 });
             }
 
-            validatePhoneOnInput() {
-                const rawNumber = this.phoneInput.value.replace(/\D/g, '');
+            processFile(file) {
+                const fileName = file.name;
+                const fileExt = fileName.split('.').pop().toLowerCase();
                 
-                if (rawNumber.length === 10 || rawNumber.length === 11) {
-                    this.phoneContainer.classList.add('valid');
-                    this.whatsappBtn.disabled = false;
+                document.getElementById('fileName').textContent = fileName;
+                document.getElementById('fileInfo').style.display = 'block';
+                
+                const reader = new FileReader();
+                
+                reader.onload = (e) => {
+                    let numbers = [];
+                    
+                    if (fileExt === 'csv' || fileExt === 'txt') {
+                        // Processar CSV/TXT
+                        const content = e.target.result;
+                        const lines = content.split('\n');
+                        
+                        lines.forEach(line => {
+                            const nums = line.match(/\d+/g);
+                            if (nums) {
+                                nums.forEach(num => {
+                                    if (num.length >= 10 && num.length <= 13) {
+                                        numbers.push(num);
+                                    }
+                                });
+                            }
+                        });
+                    } else if (fileExt === 'xls' || fileExt === 'xlsx') {
+                        // Processar Excel
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+                        
+                        rows.forEach(row => {
+                            row.forEach(cell => {
+                                if (cell) {
+                                    const cellStr = String(cell);
+                                    const nums = cellStr.match(/\d+/g);
+                                    if (nums) {
+                                        nums.forEach(num => {
+                                            if (num.length >= 10 && num.length <= 13) {
+                                                numbers.push(num);
+                                            }
+                                        });
+                                    }
+                                }
+                            });
+                        });
+                    }
+                    
+                    // Remover duplicados
+                    numbers = [...new Set(numbers)];
+                    
+                    if (numbers.length > 0) {
+                        this.uploadedNumbers = numbers;
+                        document.getElementById('massNumbers').value = numbers.join('\n');
+                        document.getElementById('fileStats').textContent = `${numbers.length} números encontrados`;
+                        document.getElementById('validCount').innerHTML = `<i class="fas fa-check-circle" style="color: var(--success);"></i> Válidos: ${numbers.length}`;
+                        this.validateNumbers();
+                        this.showNotification(`${numbers.length} números carregados!`, 'success');
+                    } else {
+                        this.showNotification('Nenhum número válido encontrado', 'warning');
+                    }
+                };
+                
+                if (fileExt === 'xls' || fileExt === 'xlsx') {
+                    reader.readAsArrayBuffer(file);
                 } else {
-                    this.phoneContainer.classList.remove('valid');
-                    this.whatsappBtn.disabled = true;
+                    reader.readAsText(file);
                 }
             }
 
-            validatePhone() {
-                const rawNumber = this.phoneInput.value.replace(/\D/g, '');
+            formatPhone(input) {
+                let value = input.value.replace(/\D/g, '');
+                if (value.length > 11) value = value.slice(0, 11);
                 
-                if (rawNumber.length < 10 || rawNumber.length > 11) {
-                    this.showNotification('Digite um número válido com DDD', 'error');
-                    return false;
+                if (value.length > 0) {
+                    if (value.length <= 10) {
+                        value = value.replace(/^(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+                    } else {
+                        value = value.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+                    }
                 }
                 
-                return true;
+                input.value = value;
             }
 
-            openWhatsApp() {
-                if (!this.validatePhone()) return;
+            attachImage(type) {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            if (type === 'single') {
+                                this.currentImage.single = {
+                                    file: file,
+                                    dataUrl: e.target.result
+                                };
+                                document.getElementById('singlePreview').src = e.target.result;
+                                document.getElementById('singlePreviewContainer').style.display = 'block';
+                            } else {
+                                this.currentImage.mass = {
+                                    file: file,
+                                    dataUrl: e.target.result
+                                };
+                                document.getElementById('massPreview').src = e.target.result;
+                                document.getElementById('massPreviewContainer').style.display = 'block';
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                        
+                        this.showNotification('Imagem anexada!', 'success');
+                    }
+                };
+                
+                input.click();
+            }
 
-                const phone = this.phoneInput.value.replace(/\D/g, '');
-                const message = this.messageInput.value.trim();
+            removeImage(type) {
+                if (type === 'single') {
+                    this.currentImage.single = null;
+                    document.getElementById('singlePreviewContainer').style.display = 'none';
+                    document.getElementById('singlePreview').src = '#';
+                } else {
+                    this.currentImage.mass = null;
+                    document.getElementById('massPreviewContainer').style.display = 'none';
+                    document.getElementById('massPreview').src = '#';
+                }
+                this.showNotification('Imagem removida', 'success');
+            }
+
+            async sendSingle() {
+                const country = document.getElementById('singleCountry').value;
+                const phone = document.getElementById('singlePhone').value.replace(/\D/g, '');
+                const message = document.getElementById('singleMessage').value;
                 
-                const formattedPhone = `55${phone}`;
-                
-                let whatsappUrl = `https://wa.me/${formattedPhone}`;
+                if (!phone) return;
+
+                const fullNumber = country + phone;
                 
                 if (message) {
-                    whatsappUrl += `?text=${encodeURIComponent(message)}`;
+                    let msgUrl = `https://wa.me/${fullNumber}?text=${encodeURIComponent(message)}`;
+                    window.open(msgUrl, '_blank');
+                    await new Promise(resolve => setTimeout(resolve, 1000));
                 }
-                
-                this.saveRecentContact(phone, message);
-                this.totalCalls++;
-                this.saveTotalCalls();
-                this.updateStats();
-                
-                if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-                    window.location.href = whatsappUrl;
-                } else {
-                    window.open(whatsappUrl, '_blank');
+
+                if (this.currentImage.single) {
+                    let chatUrl = `https://wa.me/${fullNumber}`;
+                    window.open(chatUrl, '_blank');
+                    this.showNotification('Cole a imagem no chat aberto', 'warning');
+                } else if (!message) {
+                    let chatUrl = `https://wa.me/${fullNumber}`;
+                    window.open(chatUrl, '_blank');
                 }
-                
-                this.showNotification('Abrindo WhatsApp...', 'success');
-                
-                if (navigator.vibrate) {
-                    navigator.vibrate([50, 30, 50]);
-                }
+
+                this.addToHistory(phone, message || 'Com imagem');
+                if (navigator.vibrate) navigator.vibrate(30);
             }
 
-            saveRecentContact(phone, message) {
-                const contact = {
-                    id: Date.now(),
-                    phone: this.formatPhoneNumber(phone),
-                    rawPhone: phone,
-                    message: message || 'Sem mensagem',
-                    timestamp: new Date().toLocaleString('pt-BR', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                    }),
-                    fullDate: new Date().toISOString()
-                };
-
-                const existingIndex = this.recentContacts.findIndex(
-                    c => c.rawPhone === phone
-                );
-
-                if (existingIndex !== -1) {
-                    this.recentContacts.splice(existingIndex, 1);
-                }
-
-                this.recentContacts.unshift(contact);
-
-                if (this.recentContacts.length > this.MAX_RECENT) {
-                    this.recentContacts.pop();
-                }
-
-                this.saveRecentContacts();
-                this.updateRecentList();
-            }
-
-            formatPhoneNumber(phone) {
-                if (phone.length === 11) {
-                    return phone.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
-                } else {
-                    return phone.replace(/^(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+            async pasteNumbers() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    document.getElementById('massNumbers').value = text;
+                    this.uploadedNumbers = [];
+                    document.getElementById('fileInfo').style.display = 'none';
+                    this.validateNumbers();
+                } catch {
+                    this.showNotification('Erro ao colar', 'error');
                 }
             }
 
-            loadRecentContacts() {
-                const saved = localStorage.getItem('whatsappRecentContacts');
-                return saved ? JSON.parse(saved) : [];
+            clearNumbers() {
+                document.getElementById('massNumbers').value = '';
+                document.getElementById('numbersPreview').style.display = 'none';
+                document.getElementById('fileInfo').style.display = 'none';
+                this.uploadedNumbers = [];
+                document.getElementById('sendMassBtn').innerHTML = '<i class="fas fa-rocket"></i> Iniciar Disparo (0)';
             }
 
-            saveRecentContacts() {
-                localStorage.setItem('whatsappRecentContacts', JSON.stringify(this.recentContacts));
-            }
-
-            loadTotalCalls() {
-                const saved = localStorage.getItem('whatsappTotalCalls');
-                return saved ? parseInt(saved) : 0;
-            }
-
-            saveTotalCalls() {
-                localStorage.setItem('whatsappTotalCalls', this.totalCalls);
-            }
-
-            updateStats() {
-                this.totalCallsEl.textContent = this.totalCalls;
+            validateNumbers() {
+                const text = document.getElementById('massNumbers').value;
+                const lines = text.split('\n');
+                const validNumbers = [];
                 
-                const uniqueContacts = new Set(this.recentContacts.map(c => c.rawPhone)).size;
-                this.uniqueContactsEl.textContent = uniqueContacts;
-                
-                const oneWeekAgo = new Date();
-                oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-                
-                const lastWeekCalls = this.recentContacts.filter(c => {
-                    return new Date(c.fullDate) > oneWeekAgo;
-                }).length;
-                
-                this.lastWeekEl.textContent = lastWeekCalls;
-            }
-
-            updateRecentList() {
-                if (!this.recentList) return;
-
-                if (this.recentContacts.length === 0) {
-                    this.recentList.innerHTML = `
-                        <div class="empty-recent">
-                            <i class="fas fa-history"></i>
-                            <p>Nenhum contato no histórico</p>
-                            <p style="font-size: 10px; margin-top: 8px;">Faça uma chamada para começar</p>
-                        </div>
-                    `;
-                    if (this.recentCount) {
-                        this.recentCount.textContent = '0';
+                lines.forEach(line => {
+                    const nums = line.match(/\d+/g);
+                    if (nums) {
+                        nums.forEach(num => {
+                            if (num.length >= 10 && num.length <= 13) {
+                                validNumbers.push(num);
+                            }
+                        });
                     }
+                });
+
+                // Usar números do upload se existirem
+                const numbersToShow = this.uploadedNumbers.length > 0 ? this.uploadedNumbers : validNumbers;
+                
+                const preview = document.getElementById('numbersPreview');
+                const numbersList = document.getElementById('numbersList');
+                
+                if (numbersToShow.length > 0) {
+                    preview.style.display = 'block';
+                    numbersList.innerHTML = numbersToShow.slice(0, 10).map((num, i) => `
+                        <div class="number-item">
+                            <span>${i+1}. ${this.formatNumber(num)}</span>
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    `).join('');
+                    
+                    if (numbersToShow.length > 10) {
+                        numbersList.innerHTML += `<div class="number-item">... e mais ${numbersToShow.length - 10} números</div>`;
+                    }
+                    
+                    document.getElementById('sendMassBtn').innerHTML = 
+                        `<i class="fas fa-rocket"></i> Iniciar Disparo (${numbersToShow.length})`;
+                } else {
+                    preview.style.display = 'none';
+                    document.getElementById('sendMassBtn').innerHTML = '<i class="fas fa-rocket"></i> Iniciar Disparo (0)';
+                }
+
+                return numbersToShow;
+            }
+
+            async sendMass() {
+                const numbers = this.validateNumbers();
+                
+                if (numbers.length === 0) {
+                    this.showNotification('Nenhum número válido', 'error');
                     return;
                 }
 
-                this.recentList.innerHTML = this.recentContacts.map(contact => `
-                    <div class="recent-item" data-phone="${contact.rawPhone}" data-message="${contact.message === 'Sem mensagem' ? '' : contact.message}">
-                        <div class="recent-info">
-                            <div class="recent-avatar">
-                                <img src="logo.svg" alt="WhatsApp" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\\'fab fa-whatsapp\\'></i>'">
-                            </div>
-                            <div class="recent-details">
-                                <h4>${contact.phone}</h4>
-                                <p>
-                                    <i class="far fa-clock"></i>
-                                    ${contact.timestamp}
-                                    ${contact.message !== 'Sem mensagem' ? ' • ' + contact.message.substring(0, 20) + '...' : ''}
-                                </p>
-                            </div>
-                        </div>
-                        <div class="recent-actions">
-                            <i class="fas fa-arrow-right"></i>
+                const message = document.getElementById('massMessage').value;
+                const country = '55';
+                
+                const progressBar = document.getElementById('progressBar');
+                const progressFill = document.getElementById('progressFill');
+                progressBar.style.display = 'block';
+
+                let sent = 0;
+                
+                for (const phone of numbers) {
+                    setTimeout(() => {
+                        const lastDigits = phone.slice(-11);
+                        const fullNumber = country + lastDigits;
+                        
+                        if (message) {
+                            let msgUrl = `https://wa.me/${fullNumber}?text=${encodeURIComponent(message)}`;
+                            window.open(msgUrl, '_blank');
+                        } else {
+                            let chatUrl = `https://wa.me/${fullNumber}`;
+                            window.open(chatUrl, '_blank');
+                        }
+                        
+                        sent++;
+                        progressFill.style.width = `${(sent/numbers.length)*100}%`;
+                        
+                        if (sent === numbers.length) {
+                            this.showNotification('Disparo concluído!', 'success');
+                            
+                            if (this.currentImage.mass) {
+                                setTimeout(() => {
+                                    this.showNotification('Cole a imagem nos chats abertos', 'warning');
+                                }, 2000);
+                            }
+                            
+                            this.addToHistory(`${numbers.length} números`, 'Disparo em massa');
+                            setTimeout(() => {
+                                progressBar.style.display = 'none';
+                                progressFill.style.width = '0%';
+                            }, 2000);
+                        }
+                    }, sent * 2000);
+                }
+            }
+
+            async generateQR() {
+                const country = document.getElementById('qrCountry').value;
+                const phone = document.getElementById('qrPhone').value.replace(/\D/g, '');
+                const message = document.getElementById('qrMessage').value;
+                
+                if (!phone) {
+                    this.showNotification('Digite um número', 'error');
+                    return;
+                }
+
+                const fullNumber = country + phone;
+                let waLink = `https://wa.me/${fullNumber}`;
+                if (message) waLink += `?text=${encodeURIComponent(message)}`;
+
+                try {
+                    document.getElementById('qrcode').innerHTML = '';
+                    await QRCode.toCanvas(document.getElementById('qrcode'), waLink, {
+                        width: 180,
+                        margin: 2,
+                        color: { dark: '#075E54', light: '#FFFFFF' }
+                    });
+                    
+                    document.getElementById('qrNumber').textContent = this.formatNumber(fullNumber);
+                    document.getElementById('qrContainer').style.display = 'block';
+                    this.showNotification('QR Code gerado!', 'success');
+                } catch (err) {
+                    this.showNotification('Erro ao gerar QR Code', 'error');
+                }
+            }
+
+            downloadQR() {
+                const canvas = document.querySelector('#qrcode canvas');
+                if (canvas) {
+                    const link = document.createElement('a');
+                    link.download = `whatsapp-${Date.now()}.png`;
+                    link.href = canvas.toDataURL();
+                    link.click();
+                }
+            }
+
+            async shareQR() {
+                const canvas = document.querySelector('#qrcode canvas');
+                if (canvas && navigator.share) {
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve));
+                    const file = new File([blob], 'qrcode.png', { type: 'image/png' });
+                    
+                    navigator.share({
+                        title: 'WhatsApp QR Code',
+                        text: 'Meu número do WhatsApp',
+                        files: [file]
+                    }).catch(() => this.showNotification('Compartilhamento cancelado', 'warning'));
+                } else {
+                    this.showNotification('Compartilhamento não suportado', 'error');
+                }
+            }
+
+            addToHistory(phone, message) {
+                const item = {
+                    id: Date.now(),
+                    phone: phone.length > 15 ? phone.substring(0,12)+'...' : this.formatNumber(phone),
+                    message: message || 'Sem mensagem',
+                    time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+                    date: new Date().toISOString()
+                };
+                
+                this.data.history.unshift(item);
+                if (this.data.history.length > 8) this.data.history.pop();
+                
+                this.data.totalCalls++;
+                this.saveData();
+                this.updateStats();
+                this.updateHistory();
+            }
+
+            clearHistory() {
+                if (confirm('Limpar histórico?')) {
+                    this.data.history = [];
+                    this.data.totalCalls = 0;
+                    this.saveData();
+                    this.updateStats();
+                    this.updateHistory();
+                    this.showNotification('Histórico limpo!', 'success');
+                }
+            }
+
+            formatNumber(num) {
+                num = num.replace(/\D/g, '');
+                if (num.length === 11) {
+                    return num.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+                } else if (num.length === 10) {
+                    return num.replace(/^(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+                }
+                return num;
+            }
+
+            updateStats() {
+                document.getElementById('totalCalls').textContent = this.data.totalCalls;
+                
+                const unique = new Set(this.data.history.map(h => h.phone)).size;
+                document.getElementById('uniqueContacts').textContent = unique;
+                
+                const weekAgo = new Date();
+                weekAgo.setDate(weekAgo.getDate() - 7);
+                
+                const weekCount = this.data.history.filter(h => new Date(h.date) > weekAgo).length;
+                document.getElementById('weekCalls').textContent = weekCount;
+            }
+
+            updateHistory() {
+                const list = document.getElementById('historyList');
+                const count = document.getElementById('historyCount');
+                
+                if (this.data.history.length === 0) {
+                    list.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-light);"><i class="fas fa-history"></i><p>Nenhum disparo ainda</p></div>';
+                    count.textContent = '0';
+                    return;
+                }
+
+                list.innerHTML = this.data.history.map(item => `
+                    <div class="history-item">
+                        <div class="history-avatar"><i class="fab fa-whatsapp"></i></div>
+                        <div class="history-info">
+                            <h4>${item.phone}</h4>
+                            <p><i class="far fa-clock"></i> ${item.time} • ${item.message}</p>
                         </div>
                     </div>
                 `).join('');
-
-                if (this.recentCount) {
-                    this.recentCount.textContent = this.recentContacts.length;
-                }
-
-                document.querySelectorAll('.recent-item').forEach(item => {
-                    item.addEventListener('click', () => {
-                        const phone = item.dataset.phone;
-                        const message = item.dataset.message;
-                        
-                        this.phoneInput.value = this.formatPhoneNumber(phone);
-                        this.messageInput.value = message || '';
-                        this.validatePhoneOnInput();
-                        
-                        this.phoneInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        
-                        this.phoneContainer.style.backgroundColor = '#e8f5e9';
-                        setTimeout(() => {
-                            this.phoneContainer.style.backgroundColor = '';
-                        }, 300);
-                        
-                        if (navigator.vibrate) {
-                            navigator.vibrate(20);
-                        }
-                    });
-                });
+                
+                count.textContent = this.data.history.length;
             }
 
-            showNotification(message, type) {
-                const notification = document.createElement('div');
-                notification.className = `notification ${type}`;
-                notification.innerHTML = `
-                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
-                    <span>${message}</span>
-                `;
+            saveData() {
+                localStorage.setItem('whatsappPro', JSON.stringify(this.data));
+            }
 
-                document.body.appendChild(notification);
+            loadData() {
+                const saved = localStorage.getItem('whatsappPro');
+                if (saved) {
+                    try {
+                        const data = JSON.parse(saved);
+                        this.data = { ...this.data, ...data };
+                    } catch {}
+                }
+            }
 
+            showNotification(msg, type) {
+                const notif = document.createElement('div');
+                notif.className = `notification ${type}`;
+                notif.innerHTML = `<i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'}"></i> ${msg}`;
+                
+                document.body.appendChild(notif);
+                
                 setTimeout(() => {
-                    notification.style.animation = 'slideDown 0.3s ease';
-                    setTimeout(() => {
-                        if (document.body.contains(notification)) {
-                            document.body.removeChild(notification);
-                        }
-                    }, 300);
-                }, 2000);
+                    notif.style.animation = 'slideDown 0.3s';
+                    setTimeout(() => notif.remove(), 300);
+                }, 2500);
             }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            new WhatsAppManager();
+            new WhatsAppBusinessPro();
         });
     </script>
 </body>
